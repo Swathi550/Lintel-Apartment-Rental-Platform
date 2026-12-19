@@ -5,7 +5,6 @@ import { useAuth, useToast } from '../context.jsx';
 import { Confirm, Photo, StatusPill } from '../components/ui.jsx';
 import PropertyForm from '../components/PropertyForm.jsx';
 import FocusReveal from '../components/FocusReveal.jsx';
-import { SparkIcon } from '../components/Icons.jsx';
 import { dateLabel, money } from '../utils.js';
 
 export default function LandlordDashboard() {
@@ -66,7 +65,7 @@ export default function LandlordDashboard() {
               <div className="kpi"><strong>{accepted}</strong><span>Accepted</span></div>
             </div>
             <button type="button" className="btn copper pill-btn" onClick={() => setForm({})}>
-              <SparkIcon size={15} /> Add a Property
+              + Add a Property
             </button>
           </div>
         </div>

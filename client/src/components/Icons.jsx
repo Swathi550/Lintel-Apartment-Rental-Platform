@@ -203,13 +203,6 @@ export const SkylineAccent = () => (
   </svg>
 );
 
-export const SparkIcon = ({ size = 16 }) => (
-  <svg {...iconProps(size)}>
-    <path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3Z" />
-    <path d="M18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" />
-  </svg>
-);
-
 export const BuildingsIcon = ({ size = 28 }) => (
   <svg {...iconProps(size)}>
     <path d="M4 20h16" />
