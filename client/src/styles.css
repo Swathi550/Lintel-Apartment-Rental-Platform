@@ -3740,6 +3740,10 @@ fieldset {
     gap: 0.65rem;
   }
 
+  .nav-auth {
+    display: none;
+  }
+
   .hero-mobile-auth {
     display: flex;
     align-items: center;
