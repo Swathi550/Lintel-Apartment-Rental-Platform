@@ -1,95 +1,97 @@
-# Lintel: Apartment Rental Management Platform
+Lintel – Apartment Rental Platform
 
-A full-stack MERN rental platform (React + Vite, Node/Express, MongoDB/Mongoose) with JWT auth, role-based
-authorization, strict landlord ownership checks, Gemini-generated property descriptions and a hybrid
-recommendation engine for tenants.
+Lintel is a full-stack apartment rental platform designed to make property searching and rental management easier for tenants and landlords. It provides a simple way to discover properties, manage listings, and handle rental requests through separate user dashboards.
 
-## Quick start
+The platform also integrates AI-powered property descriptions and a recommendation system to improve the property discovery experience.
 
-Requirements: Node.js 18.18+ and a MongoDB instance (local, Docker or Atlas).
+Key Features
 
-```bash
-npm run install:all                 # installs root, server and client dependencies
-cp server/.env.example server/.env  # then edit: set JWT_SECRET, MONGODB_URI and GEMINI_API_KEY
-npm run seed                        # optional: 12 properties, 2 landlords, 4 tenants, request history
-npm run dev                         # API on :5000, web app on http://localhost:5173
-```
+- User Authentication: Secure registration and login using JWT authentication.
+- Role-Based Access: Separate access and dashboards for tenants and landlords.
+- Property Discovery: Browse available rental properties and search or filter listings.
+- Property Management: Landlords can create, update, and delete their property listings.
+- Rental Requests: Tenants can submit rental requests, while landlords can manage them.
+- AI-Powered Descriptions: Uses Google Gemini to generate property descriptions.
+- Property Recommendations: A hybrid recommendation engine helps users discover relevant properties.
+- Ownership Validation: Ensures landlords can manage only their own property listings.
+- Responsive Interface: Designed to provide a smooth experience across different screen sizes.
 
-Local MongoDB with Docker: `docker run -d -p 27017:27017 --name mongo mongo:7`
+Technology Stack
 
-Production-style run (API serves the built React app): `npm run build && npm start` → http://localhost:5000
+Component| Technologies
+Frontend| React, Vite, JavaScript, CSS
+Backend| Node.js, Express.js
+Database| MongoDB, Mongoose
+Authentication| JWT, Bcrypt
+AI Integration| Google Gemini API
+Security| Helmet, CORS, Express Rate Limit, Zod
+File Handling| Multer
+Deployment| Vercel
 
-**Demo accounts** (after `npm run seed`, password `Password123`):
-`meera@landlord.test`, `arjun@landlord.test`, `swathi@tenant.test`, `rohan@tenant.test`
+Project Architecture
 
-**Gemini key:** create one at https://aistudio.google.com/apikey and put it in `server/.env` as `GEMINI_API_KEY`.
-Without it, the "Write with AI" button shows a clear "not configured" message; nothing else is affected.
+Lintel follows a client-server architecture.
 
-## Tests
+- Frontend: Provides the user interface, dashboards, property browsing, and rental request interactions.
+- Backend: Handles API requests, authentication, authorization, property operations, and rental request management.
+- Database: MongoDB stores user, property, and rental request information.
+- AI Integration: Google Gemini supports AI-generated property descriptions, while the recommendation engine helps identify relevant listings.
 
-```bash
-cd server && MONGODB_URI=mongodb://127.0.0.1:27017/rental_test NODE_ENV=test JWT_SECRET=$(openssl rand -hex 32) npm test
-```
-Use a throwaway database: the integration suite **drops it**. 15 tests cover registration/login, password hashing,
-role gates, ownership checks (update, delete, request decisions, cross-landlord access), duplicate requests,
-NoSQL-operator injection, the Gemini call shape and parsing (against a local stand-in server), and the recommender.
+User Roles
 
-## PDF requirement checklist
+Tenant
 
-| Requirement | Where |
-|---|---|
-| User model: hashed password, email, role (Tenant/Landlord) | `server/src/models/User.js` (bcrypt, cost 12) |
-| Property model: title, location, price, landlord ref | `server/src/models/Property.js` |
-| Rental Request model: tenant, property, status Pending/Accepted/Rejected | `server/src/models/RentalRequest.js` |
-| JWT registration & login | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` |
-| Public listings `GET /api/properties` | public; supports `q, location, minPrice, maxPrice, bedrooms, propertyType, sort` |
-| `POST /api/properties` (Landlord) | role middleware `requireRole('Landlord')` |
-| `POST /api/requests` (Tenant) | role middleware `requireRole('Tenant')`, duplicate-safe |
-| `GET /api/requests/my-properties` (Landlord) | query restricted to properties the landlord owns; optional `?status=Pending` |
-| Authorization middleware for own-property access | `protect`, `requireRole`, `ownsProperty` in `server/src/middleware/auth.js` |
-| React dashboard with cards, client-side search/filter by location or price | `client/src/pages/Listings.jsx` |
-| "Request Rental" only visible/functional for Tenants | `PropertyCard` / `PropertyDetail`, plus enforced by the API |
-| Landlord dashboard: listings and associated requests | `client/src/pages/LandlordDashboard.jsx` |
-| Responsive desktop + mobile | `client/src/styles.css` (breakpoints at 960px and 720px) |
-| Part 3.1 Recommendation engine (explain + working) | `server/src/services/recommender.js`, `GET /api/recommendations`, explained in `docs/AI_AND_ARCHITECTURE.md` |
-| Part 3.2 AI description generation (Gemini) | `server/src/services/gemini.js`, `POST /api/ai/description`, UI in `PropertyForm.jsx` |
-| Part 3.3 Conceptual architecture | `docs/AI_AND_ARCHITECTURE.md` |
+- Browse and explore available properties.
+- View property details.
+- Submit rental requests.
+- Access the tenant dashboard.
 
-Beyond the brief: property edit/delete/hide, accept/decline, tenant withdrawal, photo upload, saved tenant preferences.
+Landlord
 
-## API summary
+- Create and manage property listings.
+- Update or remove owned properties.
+- View and manage rental requests.
+- Access the landlord dashboard.
 
-| Method & path | Access | Purpose |
-|---|---|---|
-| POST `/api/auth/register`, `/api/auth/login` | public | Create account / sign in, returns JWT |
-| GET `/api/auth/me` | any signed-in | Current user |
-| PUT `/api/auth/preferences` | Tenant | Save recommendation preferences |
-| GET `/api/properties`, `/api/properties/:id` | public | Browse available properties |
-| GET `/api/properties/mine` | Landlord | Own listings with request counts |
-| POST `/api/properties` | Landlord | Create listing |
-| PUT / DELETE `/api/properties/:id` | owning Landlord | Edit / delete (deleting also removes its requests) |
-| GET `/api/properties/:id/requests` | owning Landlord | Requests for one property |
-| POST `/api/requests` | Tenant | Submit request (`propertyId`, `message`, `moveInDate`) |
-| GET `/api/requests/mine` | Tenant | Own requests |
-| DELETE `/api/requests/:id` | owning Tenant | Withdraw a pending request |
-| GET `/api/requests/my-properties` | Landlord | Requests for properties they own |
-| PATCH `/api/requests/:id` | owning Landlord | Accept or reject a pending request |
-| POST `/api/uploads` | Landlord | Upload up to 6 JPG/PNG/WebP images (5 MB each) |
-| POST `/api/ai/description` | Landlord | Gemini-written description from keywords |
-| GET `/api/recommendations` | Tenant | Personalised properties with reasons |
+Getting Started
 
-## Security notes
+Prerequisites
 
-- Passwords hashed with bcrypt (cost 12); never returned by the API; password policy enforced.
-- JWT (HS256, 7-day default) in the `Authorization: Bearer` header. The SPA keeps it in `localStorage`, which is simple
-  but readable by any XSS; the CSP from Helmet and React's output escaping reduce that risk. Use httpOnly cookies + CSRF protection if you need to harden further.
-- Every input is validated and type-coerced with Zod before reaching Mongoose, so operator objects like `?location[$ne]=x` are rejected.
-- The landlord on a property comes from the token, never from the request body; role is never accepted from the client after registration.
-- Rate limits on login/register and AI routes; request body capped at 100 KB; Helmet headers; CORS limited to `CLIENT_ORIGIN`.
-- Login returns one generic error for unknown email and wrong password.
+- Node.js and npm
+- MongoDB database
+- Google Gemini API key for AI-powered functionality
 
-## Known limitations
+Installation
 
-- Seed photos are hot-linked from Unsplash. If one is unavailable the UI shows an architectural placeholder; uploaded photos are stored on local disk (`server/uploads`), so use object storage when deploying to ephemeral hosting.
-- Accepting a request does not automatically mark the property unavailable; landlords use **Hide** for that.
-- No email notifications, password reset or pagination (the listing set is small and filtered client-side, as the brief specifies).
+1. Clone the repository:
+
+git clone <repository-url>
+cd Lintel-Apartment-Rental-Platform
+
+2. Install project dependencies:
+
+npm run install:all
+
+3. Configure environment variables by creating the required ".env" files using the provided ".env.example" files. Add the MongoDB connection string, JWT configuration, and Gemini API key where required.
+
+4. Seed sample data if needed:
+
+npm run seed
+
+5. Start the development server:
+
+npm run dev
+
+Live Application
+
+"Open Lintel – Apartment Rental Platform" (https://lintel-apartment-rental-platform.vercel.app/)
+
+Documentation
+
+Additional technical information about the system architecture and AI integration is available in the "docs" directory, including "AI_AND_ARCHITECTURE.md".
+
+Author
+
+Swathi Parameswaran
+
+Developed as a full-stack project combining web development, database management, authentication, and AI integration.
