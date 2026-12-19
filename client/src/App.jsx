@@ -114,7 +114,7 @@ export default function App() {
             } />
           </Routes>
         </main>
-        <footer className="footer" id="contact">
+        <footer className="footer">
           <svg className="footer-curve-accent" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 142 C 260 112, 520 156, 980 132 C 1220 120, 1360 100, 1440 64" fill="none" stroke="rgba(230, 188, 130, 0.36)" strokeWidth="1.2" />
           </svg>

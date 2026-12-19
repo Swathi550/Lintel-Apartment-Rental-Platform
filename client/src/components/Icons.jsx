@@ -291,3 +291,68 @@ export const LockIcon = ({ size = 15 }) => (
     <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
   </svg>
 );
+
+export const UserIcon = ({ size = 15 }) => (
+  <svg {...iconProps(size)}>
+    <circle cx="12" cy="8.2" r="3.6" />
+    <path d="M5 19.5c0-3.3 3.1-5.6 7-5.6s7 2.3 7 5.6" />
+  </svg>
+);
+
+export const PhoneIcon = ({ size = 15 }) => (
+  <svg {...iconProps(size)}>
+    <path d="M6.8 3.8h2.6l1.3 4.1-2 1.6a13 13 0 0 0 5.8 5.8l1.6-2 4.1 1.3v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.8 6a2 2 0 0 1 2-2.2Z" />
+  </svg>
+);
+
+export const MessageIcon = ({ size = 15 }) => (
+  <svg {...iconProps(size)}>
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.6V16h-0a1.5 1.5 0 0 1-1.5-1.5v-9Z" />
+    <path d="M8 8.5h8M8 11.8h5" />
+  </svg>
+);
+
+export const ClockIcon = ({ size = 20 }) => (
+  <svg {...iconProps(size)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </svg>
+);
+
+export const CheckCircleIcon = ({ size = 20 }) => (
+  <svg {...iconProps(size)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="m8.5 12.2 2.4 2.4 4.8-5" />
+  </svg>
+);
+
+export const EditIcon = ({ size = 14 }) => (
+  <svg {...iconProps(size)}>
+    <path d="M12 20h8" />
+    <path d="m16.2 3.8 4 4L8 20H4v-4L16.2 3.8Z" />
+  </svg>
+);
+
+export const EyeIcon = ({ size = 14 }) => (
+  <svg {...iconProps(size)}>
+    <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="2.7" />
+  </svg>
+);
+
+export const EyeOffIcon = ({ size = 14 }) => (
+  <svg {...iconProps(size)}>
+    <path d="M3 3l18 18" />
+    <path d="M10.6 5.6A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16.8 16.8 0 0 1-3.2 4.1" />
+    <path d="M6.2 6.8A16.5 16.5 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9.4 9.4 0 0 0 4.3-1" />
+  </svg>
+);
+
+export const TrashIcon = ({ size = 14 }) => (
+  <svg {...iconProps(size)}>
+    <path d="M4 7h16" />
+    <path d="M9 7V4.5h6V7" />
+    <path d="M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8l.8-12" />
+    <path d="M10 11v6M14 11v6" />
+  </svg>
+);

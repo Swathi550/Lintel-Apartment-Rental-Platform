@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
-import { useAuth, useFavorites } from '../context.jsx';
+import { useAuth, useFavorites, useToast } from '../context.jsx';
 import PropertyCard from '../components/PropertyCard.jsx';
 import RequestModal from '../components/RequestModal.jsx';
 import RoundCarousel from '../components/RoundCarousel.jsx';
@@ -19,7 +19,10 @@ import {
   HeartIcon,
   HomeIcon,
   HomeKeyIcon,
+  MailIcon,
+  MessageIcon,
   PercentIcon,
+  PhoneIcon,
   PinIcon,
   PlayIcon,
   RupeeIcon,
@@ -27,6 +30,7 @@ import {
   ShieldCheckIcon,
   SkylineAccent,
   StarIcon,
+  UserIcon,
 } from '../components/Icons.jsx';
 import { PROPERTY_TYPES } from '../utils.js';
 
@@ -41,6 +45,7 @@ const PRICE_RANGES = [
 export default function Listings() {
   const { user } = useAuth();
   const { favorites, count: favCount } = useFavorites();
+  const toast = useToast();
   const [params, setParams] = useSearchParams();
   const [all, setAll] = useState([]);
   const [status, setStatus] = useState('loading');
@@ -50,6 +55,16 @@ export default function Listings() {
   const [target, setTarget] = useState(null);
   const [onlyFavs, setOnlyFavs] = useState(false);
   const [learnOpen, setLearnOpen] = useState(false);
+  const [contact, setContact] = useState({ name: '', email: '', phone: '', message: '' });
+  const [contactSent, setContactSent] = useState(false);
+
+  const submitContact = (e) => {
+    e.preventDefault();
+    if (!contact.name.trim() || !contact.email.trim() || !contact.message.trim()) return;
+    setContactSent(true);
+    toast('Thanks for reaching out! We’ll get back to you soon.');
+    setContact({ name: '', email: '', phone: '', message: '' });
+  };
 
   const [f, setF] = useState({
     query: '',
@@ -409,6 +424,89 @@ export default function Listings() {
                   <span>Smart Matching</span>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Contact section — "Let's Connect with Lintel" */}
+        <section className="contact-stage" id="contact">
+          <div className="contact-bg" aria-hidden="true" />
+          <div className="contact-bg-wash" aria-hidden="true" />
+          <svg className="contact-left-ribbon" viewBox="0 0 320 620" fill="none" aria-hidden="true">
+            <path d="M-20 40 C 160 130, 80 390, 250 590" stroke="rgba(230, 188, 130, 0.42)" strokeWidth="1.5" />
+            <path d="M-40 160 C 120 240, 40 430, 180 610" stroke="rgba(31, 115, 125, 0.22)" strokeWidth="1.2" />
+          </svg>
+
+          <div className="wrap contact-wrap">
+            <div className="contact-left">
+              <p className="hero-eyebrow contact-eyebrow">
+                <span>Get in Touch</span>
+                <i aria-hidden="true" />
+              </p>
+              <h2 className="contact-title">
+                <FocusReveal text="Let’s Connect" blur={16} stagger={0.03} /><br />
+                <em><FocusReveal text="with Lintel" blur={18} stagger={0.035} delay={0.32} /></em>
+              </h2>
+              <p className="contact-copy">
+                Have questions or need assistance? We’re here to help you find your perfect home.
+              </p>
+
+              <form className="contact-card" onSubmit={submitContact}>
+                <div className="contact-row">
+                  <label className="contact-input">
+                    <UserIcon size={15} />
+                    <input
+                      required
+                      value={contact.name}
+                      onChange={(e) => { setContact((s) => ({ ...s, name: e.target.value })); setContactSent(false); }}
+                      placeholder="Name"
+                      aria-label="Your name"
+                    />
+                  </label>
+                  <label className="contact-input">
+                    <MailIcon size={15} />
+                    <input
+                      type="email"
+                      required
+                      value={contact.email}
+                      onChange={(e) => { setContact((s) => ({ ...s, email: e.target.value })); setContactSent(false); }}
+                      placeholder="Email"
+                      aria-label="Your email"
+                    />
+                  </label>
+                </div>
+
+                <label className="contact-input">
+                  <PhoneIcon size={15} />
+                  <input
+                    type="tel"
+                    value={contact.phone}
+                    onChange={(e) => { setContact((s) => ({ ...s, phone: e.target.value })); setContactSent(false); }}
+                    placeholder="Phone Number"
+                    aria-label="Phone number"
+                  />
+                </label>
+
+                <label className="contact-input textarea">
+                  <MessageIcon size={15} />
+                  <textarea
+                    required
+                    rows={3}
+                    value={contact.message}
+                    onChange={(e) => { setContact((s) => ({ ...s, message: e.target.value })); setContactSent(false); }}
+                    placeholder="Message"
+                    aria-label="Your message"
+                  />
+                </label>
+
+                <div className="contact-actions">
+                  <button type="submit" className="btn copper pill-btn contact-submit">
+                    <span>Send Message</span>
+                    <ArrowRightIcon size={15} />
+                  </button>
+                  {contactSent && <span className="contact-sent">Message received — thank you!</span>}
+                </div>
+              </form>
             </div>
           </div>
 
