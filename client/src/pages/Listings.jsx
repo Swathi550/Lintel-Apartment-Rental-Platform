@@ -164,12 +164,6 @@ export default function Listings() {
               Discover premium rental properties with ease. Search, explore and live your best life.
             </p>
           </div>
-
-          <button type="button" className="explore-trigger hero-theme-explore" onClick={scrollToListings}>
-            <span className="play-ring"><PlayIcon size={11} /></span>
-            <span className="explore-label">Explore Properties</span>
-            <span className="explore-rule" aria-hidden="true" />
-          </button>
         </div>
       </section>
 

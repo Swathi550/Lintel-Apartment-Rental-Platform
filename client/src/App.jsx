@@ -23,7 +23,6 @@ export default function App() {
   const [introVisible, setIntroVisible] = useState(() => (
     pathname === '/' && window.matchMedia('(max-width: 820px)').matches
   ));
-  const [introError, setIntroError] = useState(false);
 
   const finishIntro = () => {
     setIntroVisible(false);
@@ -44,7 +43,10 @@ export default function App() {
     if (!introVisible) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    // Safety fallback so users are never stuck if autoplay/onEnded stalls
+    const fallback = window.setTimeout(() => setIntroVisible(false), 7000);
     return () => {
+      window.clearTimeout(fallback);
       document.body.style.overflow = previousOverflow;
     };
   }, [introVisible]);
@@ -72,16 +74,8 @@ export default function App() {
             playsInline
             preload="auto"
             onEnded={finishIntro}
-            onError={() => setIntroError(true)}
+            onError={finishIntro}
           />
-          {introError && (
-            <p className="brand-intro-error" role="alert">
-              The intro video could not be played. Select Skip intro to continue.
-            </p>
-          )}
-          <button type="button" className="brand-intro-skip" onClick={finishIntro}>
-            Skip intro
-          </button>
         </div>
       )}
       <div className={`app-shell${introVisible ? ' intro-hidden' : ''}`}>
