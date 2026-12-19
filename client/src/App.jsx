@@ -18,33 +18,40 @@ function Guard({ role, children }) {
   return children;
 }
 
+const INTRO_KEY = 'lintel.introPlayed';
+
 export default function App() {
   const { pathname, hash } = useLocation();
-  const [introVisible, setIntroVisible] = useState(() => (
-    pathname === '/' && window.matchMedia('(max-width: 820px)').matches
-  ));
+  const [introVisible, setIntroVisible] = useState(() => {
+    if (pathname !== '/') return false;
+    if (!window.matchMedia('(max-width: 820px)').matches) return false;
+    try {
+      return !sessionStorage.getItem(INTRO_KEY);
+    } catch {
+      return true;
+    }
+  });
 
   const finishIntro = () => {
+    try { sessionStorage.setItem(INTRO_KEY, '1'); } catch {}
     setIntroVisible(false);
   };
 
   useEffect(() => {
     const mobileViewport = window.matchMedia('(max-width: 820px)');
-    const updateIntroVisibility = () => {
-      setIntroVisible(pathname === '/' && mobileViewport.matches);
+    const onResize = () => {
+      if (!mobileViewport.matches) setIntroVisible(false);
     };
-
-    updateIntroVisibility();
-    mobileViewport.addEventListener('change', updateIntroVisibility);
-    return () => mobileViewport.removeEventListener('change', updateIntroVisibility);
-  }, [pathname]);
+    mobileViewport.addEventListener('change', onResize);
+    return () => mobileViewport.removeEventListener('change', onResize);
+  }, []);
 
   useEffect(() => {
     if (!introVisible) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     // Safety fallback so users are never stuck if autoplay/onEnded stalls
-    const fallback = window.setTimeout(() => setIntroVisible(false), 7000);
+    const fallback = window.setTimeout(finishIntro, 7000);
     return () => {
       window.clearTimeout(fallback);
       document.body.style.overflow = previousOverflow;

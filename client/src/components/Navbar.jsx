@@ -2,7 +2,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth, useTheme } from '../context.jsx';
 import { PROPERTY_TYPES } from '../utils.js';
-import { ArrowRightIcon, BrandLockup, ChevronDownIcon, MoonIcon, SunIcon } from './Icons.jsx';
+import { ArrowLeftIcon, ArrowRightIcon, BrandLockup, ChevronDownIcon, MoonIcon, SunIcon } from './Icons.jsx';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -15,6 +15,13 @@ export default function Navbar() {
   const ddRef = useRef(null);
 
   const isHome = loc.pathname === '/login' || loc.pathname === '/register';
+  const showMobileBack = loc.pathname !== '/';
+
+  const goBack = () => {
+    closeAll();
+    if (window.history.length > 1) nav(-1);
+    else nav('/');
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -50,6 +57,16 @@ export default function Navbar() {
     <header className={`nav ${isHome ? 'overlay' : 'solid'} ${scrolled ? 'scrolled' : ''}`}>
       <div className="wrap nav-in">
         <div className="nav-left">
+          {showMobileBack && (
+            <button
+              type="button"
+              className="mobile-back-btn"
+              onClick={goBack}
+              aria-label="Go back to previous page"
+            >
+              <ArrowLeftIcon size={17} />
+            </button>
+          )}
           <Link to="/" className="brand-link" onClick={closeAll} aria-label="Lintel Live Better home">
             <BrandLockup />
           </Link>
