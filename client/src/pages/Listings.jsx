@@ -163,6 +163,14 @@ export default function Listings() {
             <p className="hero-sub hero-theme-sub">
               Discover premium rental properties with ease. Search, explore and live your best life.
             </p>
+            {!user && (
+              <div className="hero-mobile-auth">
+                <Link to="/login" className="btn nav-ghost sm pill-btn">Sign In</Link>
+                <Link to="/register" className="btn copper sm pill-btn">
+                  Create Account <ArrowRightIcon size={14} />
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </section>
