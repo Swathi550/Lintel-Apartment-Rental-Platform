@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from './context.jsx';
 import Navbar from './components/Navbar.jsx';
 import { BrandLockup, InstagramIcon, LinkedInIcon, XIcon, YouTubeIcon } from './components/Icons.jsx';
@@ -32,9 +32,15 @@ export default function App() {
     }
   });
 
+  const introVideoRef = useRef(null);
+
   const finishIntro = () => {
     try { sessionStorage.setItem(INTRO_KEY, '1'); } catch {}
     setIntroVisible(false);
+  };
+
+  const applyIntroSpeed = () => {
+    if (introVideoRef.current) introVideoRef.current.playbackRate = 1.6;
   };
 
   useEffect(() => {
@@ -74,12 +80,15 @@ export default function App() {
       {introVisible && (
         <div className="brand-intro" role="dialog" aria-label="Lintel brand introduction">
           <video
+            ref={introVideoRef}
             className="brand-intro-video"
             src="/brand-intro.mp4"
             autoPlay
             muted
             playsInline
             preload="auto"
+            onLoadedMetadata={applyIntroSpeed}
+            onPlay={applyIntroSpeed}
             onEnded={finishIntro}
             onError={finishIntro}
           />
